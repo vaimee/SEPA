@@ -6,6 +6,8 @@ import com.vaimee.sepa.api.protocols.websocket.WebsocketSubscriptionProtocol;
 import com.vaimee.sepa.api.commons.exceptions.SEPAPropertiesException;
 import com.vaimee.sepa.api.commons.exceptions.SEPAProtocolException;
 import com.vaimee.sepa.api.commons.exceptions.SEPASecurityException;
+import com.vaimee.sepa.api.commons.properties.QueryProperties.QueryHTTPMethod;
+import com.vaimee.sepa.api.commons.properties.UpdateProperties.UpdateHTTPMethod;
 import com.vaimee.sepa.api.commons.properties.SubscriptionProtocolProperties;
 import com.vaimee.sepa.api.commons.response.QueryResponse;
 import com.vaimee.sepa.api.commons.response.Response;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Timeout;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
@@ -111,6 +114,22 @@ public class ITSPARQL11SEProtocol {
 		Response ret = client.query(provider.buildQueryRequest("WRONG"));
 		Logging.debug(ret);
 		assertTrue(ret.isError(),String.valueOf(ret));
+	}
+
+	@RepeatedTest(ConfigurationProvider.REPEATED_TEST)
+	@Timeout(5)
+	public void UrlEncodedPercentAndPlus()
+			throws IOException, SEPAPropertiesException, SEPASecurityException, InterruptedException {
+		// a form-encoded body is decoded once: "%" and "+" in the SPARQL text are kept as they are
+		Response ret = client.update(provider.buildUpdateRequest("PERCENT_PLUS", UpdateHTTPMethod.URL_ENCODED_POST));
+		Logging.debug(ret);
+		assertFalse(ret.isError(),String.valueOf(ret));
+
+		ret = client.query(provider.buildQueryRequest("PERCENT_PLUS", QueryHTTPMethod.URL_ENCODED_POST));
+		Logging.debug(ret);
+		assertFalse(ret.isError(),String.valueOf(ret));
+		assertEquals(1, ((QueryResponse) ret).getBindingsResults().size(), String.valueOf(ret));
+		assertEquals("50% + 1 = %41", ((QueryResponse) ret).getBindingsResults().getBindings().get(0).getValue("o"));
 	}
 
 	@RepeatedTest(ConfigurationProvider.REPEATED_TEST)

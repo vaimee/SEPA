@@ -2,6 +2,8 @@ package com.vaimee.sepa;
 
 import com.vaimee.sepa.api.commons.exceptions.SEPAPropertiesException;
 import com.vaimee.sepa.api.commons.exceptions.SEPASecurityException;
+import com.vaimee.sepa.api.commons.properties.QueryProperties.QueryHTTPMethod;
+import com.vaimee.sepa.api.commons.properties.UpdateProperties.UpdateHTTPMethod;
 import com.vaimee.sepa.api.commons.request.QueryRequest;
 import com.vaimee.sepa.api.commons.request.SubscribeRequest;
 import com.vaimee.sepa.api.commons.request.UnsubscribeRequest;
@@ -96,6 +98,24 @@ public class ConfigurationProvider implements Closeable {
 		return new UpdateRequest(appProfile.getUpdateMethod(id), appProfile.getUpdateProtocolScheme(id),
 				appProfile.getUpdateHost(id), appProfile.getUpdatePort(id), appProfile.getUpdatePath(id),
 				getSPARQLUpdate(id), appProfile.getUsingGraphURI(id), appProfile.getUsingNamedGraphURI(id),
+				(appProfile.isSecure() ? appProfile.getAuthenticationProperties().getBearerAuthorizationHeader() : null), TIMEOUT, NRETRY);
+	}
+
+	/** As buildUpdateRequest(id), with another HTTP method than the JSAP's */
+	public UpdateRequest buildUpdateRequest(String id, UpdateHTTPMethod method)
+			throws SEPASecurityException, SEPAPropertiesException {
+		return new UpdateRequest(method, appProfile.getUpdateProtocolScheme(id),
+				appProfile.getUpdateHost(id), appProfile.getUpdatePort(id), appProfile.getUpdatePath(id),
+				getSPARQLUpdate(id), appProfile.getUsingGraphURI(id), appProfile.getUsingNamedGraphURI(id),
+				(appProfile.isSecure() ? appProfile.getAuthenticationProperties().getBearerAuthorizationHeader() : null), TIMEOUT, NRETRY);
+	}
+
+	/** As buildQueryRequest(id), with another HTTP method than the JSAP's */
+	public QueryRequest buildQueryRequest(String id, QueryHTTPMethod method)
+			throws SEPASecurityException, SEPAPropertiesException {
+		return new QueryRequest(method, appProfile.getQueryProtocolScheme(id),
+				appProfile.getQueryHost(id), appProfile.getQueryPort(id), appProfile.getQueryPath(id),
+				getSPARQLQuery(id), appProfile.getDefaultGraphURI(id), appProfile.getNamedGraphURI(id),
 				(appProfile.isSecure() ? appProfile.getAuthenticationProperties().getBearerAuthorizationHeader() : null), TIMEOUT, NRETRY);
 	}
 
