@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.util.Map;
 import java.util.Set;
@@ -164,12 +163,9 @@ public class SPARQL11Handler implements HttpAsyncRequestHandler<HttpRequest>, SP
 			Set<String> named_graph_uri = null;
 			
 			if (headers[0].getValue().equals("application/x-www-form-urlencoded")) {
-				String decodedBody;
-				try {
-					decodedBody = URLDecoder.decode(body, "UTF-8");
-				} catch (UnsupportedEncodingException e) {
-					throw new SPARQL11ProtocolException(HttpStatus.SC_BAD_REQUEST,e.getMessage());
-				}
+				// The parameters are decoded once, by splitQuery: decoding the whole body first
+				// turned "+" into a space and failed on a "%" not followed by two hex digits
+				String decodedBody = body;
 				try {
 					Map<String, Set<String>> params = HttpUtilities.splitQuery(decodedBody);
 					if (params.containsKey("query")) {
